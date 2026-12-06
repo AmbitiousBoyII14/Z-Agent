@@ -1,0 +1,20 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin · Zenitsu-Agent</title>
+<style>body{margin:0;background:#0b0b10;color:#eee;font:14px system-ui,sans-serif;padding:16px}h1{font-size:20px;margin:0 0 14px}a{color:#8ab4ff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:16px}.c{background:#16161d;border:1px solid #2a2a33;border-radius:12px;padding:12px}.c b{display:block;font-size:24px}.c span{opacity:.7;font-size:12px}
+.u{display:flex;gap:10px;align-items:center;background:#16161d;border:1px solid #2a2a33;border-radius:12px;padding:10px;margin-bottom:8px}.u img,.u .av{width:36px;height:36px;border-radius:50%;background:#444;flex:none}.u .i{flex:1;min-width:0}.u .i div{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.m{opacity:.65;font-size:12px}
+button{border:0;border-radius:8px;padding:6px 10px;margin-left:4px;cursor:pointer}.ban{background:#4a3a1a;color:#fc6}.del{background:#4a1f1f;color:#f99}.tag{font-size:11px;padding:2px 6px;border-radius:6px;background:#333;margin-left:6px}input{width:100%;box-sizing:border-box;padding:9px;border-radius:8px;border:1px solid #333;background:#16161d;color:#eee;margin-bottom:10px}</style></head>
+<body><h1>🛡️ Admin panel <a href="/" style="font-size:13px;float:right">← back to app</a></h1><div id="app">Loading…</div>
+<script>
+const S=()=>JSON.parse(localStorage.getItem("zx_session")||"null");
+async function tok(){let s=S();if(!s)return null;if(s.expires_at-60>Date.now()/1000)return s.access_token;const r=await fetch("/api/auth",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({refresh_token:s.refresh_token})});if(!r.ok)return null;s=await r.json();localStorage.setItem("zx_session",JSON.stringify(s));return s.access_token}
+async function api(m,b){const t=await tok();if(!t){location.href="/";return}const r=await fetch("/api/admin",{method:m,headers:{"Content-Type":"application/json",Authorization:"Bearer "+t},body:b&&JSON.stringify(b)});const j=await r.json();if(!r.ok)throw new Error(j.error||r.status);return j}
+const e=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const ago=d=>{if(!d)return"never";const s=(Date.now()-new Date(d))/1000;return s<60?"just now":s<3600?Math.floor(s/60)+"m ago":s<86400?Math.floor(s/3600)+"h ago":Math.floor(s/86400)+"d ago"};
+let D;async function load(){try{D=await api("GET")}catch(x){document.getElementById("app").innerHTML="⛔ "+e(x.message);return}draw()}
+function draw(){const q=(document.getElementById("q")?.value||"").toLowerCase(),st=D.stats;
+document.getElementById("app").innerHTML=`<div class=cards><div class=c><b>${st.total}</b><span>Total users</span></div><div class=c><b>${st.today}</b><span>Active today</span></div><div class=c><b>${st.week}</b><span>Active this week</span></div><div class=c><b>${st.newWeek}</b><span>New this week</span></div></div><input id=q placeholder="Search name or email" value="${e(q)}" oninput="draw()">`+
+D.users.filter(u=>!q||(u.email+" "+u.name).toLowerCase().includes(q)).map(u=>`<div class=u>${u.avatar?`<img src="${e(u.avatar)}" referrerpolicy=no-referrer>`:"<div class=av></div>"}<div class=i><div><b>${e(u.name||u.email)}</b>${u.is_admin?"<span class=tag>admin</span>":""}${u.banned?"<span class=tag style='background:#600'>banned</span>":""}</div><div class=m>${e(u.email)}</div><div class=m>Last seen ${ago(u.last_seen)} · joined ${new Date(u.created_at).toLocaleDateString()} · 7d: ${u.week.open} visits, ${u.week.shell} shell, ${u.week.mcp} MCP</div></div>${u.id===D.me?"":`<button class=ban onclick="act('${u.banned?"unban":"ban"}','${u.id}')">${u.banned?"Unban":"Ban"}</button><button class=del onclick="act('delete','${u.id}')">Delete</button>`}</div>`).join("");
+const i=document.getElementById("q");i.focus();i.setSelectionRange(q.length,q.length)}
+async function act(a,id){if(a==="delete"&&!confirm("Delete this user and all their data?"))return;try{await api("POST",{action:a,id});load()}catch(x){alert(x.message)}}
+load();
+</script></body></html>
