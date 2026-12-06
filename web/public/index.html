@@ -11,11 +11,17 @@ pre{background:#18181b;color:#e4e4e7;padding:10px;border-radius:8px;overflow:aut
 .file{border:1px solid #e4e4e7;border-radius:12px;padding:10px;margin:8px 0;display:flex;justify-content:space-between;align-items:center}
 #box{max-width:780px;width:calc(100% - 24px);margin:0 auto 16px;border:1px solid #e4e4e7;border-radius:24px;padding:10px;box-shadow:0 2px 12px #0001;display:flex;gap:8px;align-items:end}
 textarea{flex:1;border:0;outline:0;resize:none;font:inherit}button{border:1px solid #e4e4e7;background:#fff;border-radius:999px;padding:6px 12px;cursor:pointer}
+#settings{display:none;position:fixed;inset:0;background:#0006;z-index:20;align-items:center;justify-content:center}#settings>div{background:#fff;border-radius:16px;padding:20px;width:min(420px,92vw);display:flex;flex-direction:column;gap:8px}#settings input,#settings select{border:1px solid #e4e4e7;border-radius:10px;padding:9px;font:inherit}#settings label{font-size:13px;color:#52525b}
 #send{background:#18181b;color:#fff}#menu{display:none}
 @media(max-width:700px){#side{display:none;position:fixed;inset:0;background:#fff;z-index:9}#side.on{display:block}#menu{display:inline}}
 </style></head><body>
 <div id="side"><button onclick="newChat()">+ New chat</button><div id="list"></div></div>
-<div id="main"><div style="padding:8px 12px"><button id="menu" onclick="side.classList.toggle('on')">☰</button> <b>Z - Agent</b></div>
+<div id="main"><div style="padding:8px 12px"><button id="menu" onclick="side.classList.toggle('on')">☰</button> <b>Z - Agent</b> <button style="float:right" onclick="openSettings()">⚙️ Settings</button></div>
 <div id="log"></div><div id="box"><textarea id="t" rows="2" placeholder="Message Z - Agent"></textarea>
 <input id="model" placeholder="model" style="width:110px;border:0;outline:0;font-size:12px"><button id="send" onclick="send()">↑</button></div></div>
+<div id="settings" onclick="if(event.target==this)closeSettings()"><div><b>Model settings</b>
+<label>Provider</label><select id="sProv" onchange="pickProv()"><option value="openrouter">OpenRouter</option><option value="deepseek">DeepSeek</option><option value="openai">OpenAI</option><option value="groq">Groq</option><option value="custom">Custom (OpenAI-compatible)</option></select>
+<label>Base URL</label><input id="sBase"><label>Model</label><input id="sModel"><label>API key</label><input id="sKey" type="password" autocomplete="off">
+<div style="display:flex;gap:6px;flex-wrap:wrap"><button id="send" onclick="saveSettings()">Save</button><button onclick="deleteKey()">Delete key</button><button onclick="exportSettings()">Export</button><button onclick="document.getElementById('sImp').click()">Import</button><button onclick="closeSettings()">Close</button></div>
+<input id="sImp" type="file" accept=".json" style="display:none" onchange="importSettings(this.files[0])"><span id="sMsg" style="font-size:13px;color:#16a34a"></span></div></div>
 <script src="/app.js"></script></body></html>

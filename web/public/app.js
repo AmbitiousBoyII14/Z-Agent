@@ -36,3 +36,23 @@ async function stop() { await fetch("/api/chat", { method: "POST", headers: { "C
 function dl(i) { const f = window._files[i], a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([f.content])); a.download = f.name; a.click(); }
 document.getElementById("t").addEventListener("keydown", e => { if (e.key == "Enter" && !e.shiftKey) { e.preventDefault(); send(); } });
 list(); load();
+
+// ---- Model settings ----
+const PRESETS = { openrouter: ["https://openrouter.ai/api/v1", "deepseek/deepseek-chat"], deepseek: ["https://api.deepseek.com/v1", "deepseek-chat"], openai: ["https://api.openai.com/v1", "gpt-4o-mini"], groq: ["https://api.groq.com/openai/v1", "llama-3.3-70b-versatile"], custom: ["", ""] };
+const $ = id => document.getElementById(id);
+async function openSettings() {
+  const s = await (await fetch("/api/settings")).json();
+  $("sProv").value = s.provider || "openrouter"; $("sBase").value = s.baseUrl || PRESETS[$("sProv").value][0];
+  $("sModel").value = s.model || PRESETS[$("sProv").value][1]; $("sKey").value = "";
+  $("sKey").placeholder = s.hasKey ? "Saved: " + s.keyMasked + " (paste to change)" : "Paste API key";
+  $("sMsg").textContent = ""; $("settings").style.display = "flex";
+}
+function closeSettings() { $("settings").style.display = "none"; }
+function pickProv() { const p = PRESETS[$("sProv").value]; $("sBase").value = p[0]; $("sModel").value = p[1]; }
+async function saveSettings() {
+  await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ provider: $("sProv").value, baseUrl: $("sBase").value.trim(), model: $("sModel").value.trim(), apiKey: $("sKey").value.trim() || undefined }) });
+  modelEl.value = ""; localStorage.model = ""; $("sMsg").textContent = "Saved ✓"; setTimeout(openSettings, 600);
+}
+async function deleteKey() { if (!confirm("Delete saved API key?")) return; await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "delete" }) }); openSettings(); }
+async function exportSettings() { const s = await (await fetch("/api/settings?export=1")).json(); const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(s, null, 2)])); a.download = "z-agent-settings.json"; a.click(); }
+function importSettings(f) { const r = new FileReader(); r.onload = async () => { await fetch("/api/settings", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "import", data: JSON.parse(r.result) }) }); openSettings(); }; r.readAsText(f); }

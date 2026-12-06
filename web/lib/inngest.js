@@ -1,5 +1,6 @@
 import { Inngest } from "inngest";
 import { db } from "./db.js";
+import { getSettings } from "./settings.js";
 export const inngest = new Inngest({ id: "z-agent" });
 const MAX_STEPS = 12;
 const TOOLS = [
@@ -7,11 +8,14 @@ const TOOLS = [
   { type: "function", function: { name: "write_file", description: "Save a text file for the user", parameters: { type: "object", properties: { name: { type: "string" }, content: { type: "string" } }, required: ["name", "content"] } } }
 ];
 async function callModel(messages, model) {
-  const base = process.env.MODEL_BASE_URL || "https://openrouter.ai/api/v1";
+  const s = await getSettings();
+  const base = (s.baseUrl || process.env.MODEL_BASE_URL || "https://openrouter.ai/api/v1").replace(/\/+$/, "");
+  const key = s.apiKey || process.env.MODEL_API_KEY;
+  if (!key) throw new Error("No API key yet. Tap ⚙️ Settings and paste your model API key.");
   const r = await fetch(base + "/chat/completions", {
     method: "POST",
-    headers: { "Content-Type": "application/json", Authorization: "Bearer " + process.env.MODEL_API_KEY },
-    body: JSON.stringify({ model: model || process.env.MODEL_NAME, messages, tools: TOOLS })
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + key },
+    body: JSON.stringify({ model: model || s.model || process.env.MODEL_NAME, messages, tools: TOOLS })
   });
   if (!r.ok) throw new Error("Provider returned " + r.status + ": " + (await r.text()).slice(0, 300));
   return (await r.json()).choices[0].message;
