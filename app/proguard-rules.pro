@@ -1,2 +1,0 @@
--keepattributes *
--dontwarn **
