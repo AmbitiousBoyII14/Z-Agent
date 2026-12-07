@@ -1,35 +1,28 @@
-# ⚡ Z-Agent
+# Z-Agent v1.7
 
-AI coding agent for Android, with a matching web app.
+**Your personal AI assistant. Your workspace. Your tools.**
 
-**Download:** grab the latest APK from **Releases** → https://github.com/AmbitiousBoyII14/Z-Agent/releases
-**Web:** https://zenitsu-agent.vercel.app
+Z-Agent is an Android AI assistant combining conversational AI, coding assistance, agent workflows and productivity tools in one application.
 
-## Features
-- Chat with your own AI providers (OpenAI-compatible, local/localhost models)
-- Agent tools: file edits, shell, web search, zip, MCP (incl. MT Manager MCP)
-- Floating bubble with live status: *AI running…* / *Task complete* + menu (Open, New chat, Kill bubble)
-- Keeps working in the background (foreground service)
-- API keys encrypted with Android Keystore
-- In-app update check from this repo's releases
-- Themes, fonts, voice, notifications
+## Highlights
 
-## Specs
-| | |
-|---|---|
-| Platform | Android (APK) |
-| Package | `kaneki.cli` |
-| Permissions | Camera, Storage, Internet, Foreground service, Notifications |
-| Current version | v1.7 |
+- Multi-provider AI connectivity
+- Custom API endpoints and models
+- AI coding and agent mode
+- Integrated Shell and project workspace
+- Floating AI assistant
+- Background operation and notifications
+- Voice input and file attachments
+- Custom themes and fonts
+- Focus timer
+- Backup and restore
+- Built-in update checker
 
-## Install
-1. Download the latest `.apk` from Releases.
-2. Allow "Install unknown apps" for your browser/file manager.
-3. Open Z-Agent, add your provider API key in Settings.
-4. Allow battery-optimization exemption so tasks keep running in the background.
+*Designed for flexibility. Built for productivity.*
 
-## Contact
-Telegram: https://t.me/Treacky_1
+**Version:** 1.7  
+**Platform:** Android
 
----
-This repo only hosts releases. Source is not public.
+## Credits
+
+I'm [@Treacky_1](https://t.me/Treacky_1) on Telegram
