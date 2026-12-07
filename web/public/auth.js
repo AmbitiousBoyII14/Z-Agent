@@ -51,14 +51,23 @@
     try { var r = await window.fetch("/api/sync", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ data: d }) });
       if (r.ok) { last = j; localStorage.setItem("zx_synced", (await r.json()).updated_at); } } catch (e) {}
   }
-  var CSS = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:#0b0b10;color:#eee;font:15px system-ui,sans-serif;";
-  function screen(html) { var d = document.createElement("div"); d.id = "zx_gate"; d.style.cssText = CSS; d.innerHTML = html; (document.body || document.documentElement).appendChild(d); return d; }
+  var CSS = "position:fixed;inset:0;z-index:2147483647;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle at 30% 20%,#2a1f4d 0,#0b0b10 55%),#0b0b10;color:#eee;font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:20px;box-sizing:border-box;";
+  var STY = "<style>@keyframes zxspin{to{transform:rotate(360deg)}}@keyframes zxin{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}#zx_gate .zxc{width:100%;max-width:360px;text-align:center;padding:34px 26px;border-radius:22px;background:rgba(22,22,32,.82);border:1px solid rgba(255,255,255,.08);box-shadow:0 20px 60px rgba(0,0,0,.55);backdrop-filter:blur(12px);animation:zxin .35s ease}#zx_gate .zxl{width:72px;height:72px;margin:0 auto 14px;border-radius:20px;display:flex;align-items:center;justify-content:center;font-size:38px;background:linear-gradient(135deg,#facc15,#f97316);box-shadow:0 8px 30px rgba(250,204,21,.35)}#zx_gate h2{margin:0 0 6px;font-size:24px;letter-spacing:.3px}#zx_gate .zxs{opacity:.65;margin:0 0 26px;font-size:14px}#zx_gate .zxb{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;padding:14px 18px;border-radius:14px;border:0;background:#fff;color:#1f1f1f;font:600 15px system-ui;cursor:pointer;transition:transform .1s,box-shadow .2s;box-shadow:0 4px 14px rgba(0,0,0,.3)}#zx_gate .zxb:active{transform:scale(.98)}#zx_gate .zxb[disabled]{opacity:.7}#zx_gate .zxe{margin-top:18px;padding:10px 12px;border-radius:10px;background:rgba(239,68,68,.12);border:1px solid rgba(239,68,68,.35);color:#fca5a5;font-size:13px;text-align:left;word-break:break-word}#zx_gate .zxf{margin-top:22px;font-size:11px;opacity:.4}#zx_gate .zxsp{width:34px;height:34px;margin:6px auto 0;border:3px solid rgba(255,255,255,.15);border-top-color:#facc15;border-radius:50%;animation:zxspin .8s linear infinite}</style>";
+  var G = '<svg width="20" height="20" viewBox="0 0 48 48"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-8l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg>';
+  function screen(html) { var d = document.getElementById("zx_gate"); if (!d) { d = document.createElement("div"); d.id = "zx_gate"; d.style.cssText = CSS; (document.body || document.documentElement).appendChild(d); } d.innerHTML = STY + '<div class="zxc">' + html + "</div>"; return d; }
+  var HEAD = '<div class="zxl">\u26a1</div><h2>Zenitsu-Agent</h2>';
+  function loading(msg) { screen(HEAD + '<p class="zxs">' + msg + '</p><div class="zxsp"></div>'); }
   async function login() {
-    var cfg = await (await of("/api/auth")).json();
-    var d = screen('<div style="text-align:center;padding:24px;max-width:340px"><div style="font-size:42px">⚡</div><h2 style="margin:8px 0 4px">Zenitsu-Agent</h2><p style="opacity:.7;margin:0 0 22px">Sign in to continue</p>' +
-      '<button id="zx_g" style="display:flex;align-items:center;gap:10px;margin:auto;padding:12px 20px;border-radius:24px;border:0;background:#fff;color:#222;font:600 15px system-ui;cursor:pointer"><img src="https://www.google.com/favicon.ico" width="18" height="18" alt="">Continue with Google</button>' +
-      (hashErr ? '<p style="color:#f77;margin-top:16px">' + hashErr.replace(/</g, "&lt;") + "</p>" : "") + "</div>");
-    d.querySelector("#zx_g").onclick = function () { location.href = cfg.url + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + location.pathname); };
+    var cfg = {}; try { cfg = await (await of("/api/auth")).json(); } catch (e) {}
+    var d = screen(HEAD + '<p class="zxs">Your AI agent, everywhere. Sign in to continue.</p>' +
+      '<button id="zx_g" class="zxb">' + G + 'Continue with Google</button>' +
+      (hashErr ? '<div class="zxe">\u26a0\ufe0f ' + hashErr.replace(/</g, "&lt;") + "</div>" : "") +
+      '<div class="zxf">Your chats and keys stay private to your account.</div>');
+    d.querySelector("#zx_g").onclick = function () {
+      if (!cfg.url) { hashErr = "Server is missing SUPABASE_URL."; return login(); }
+      this.disabled = true; this.innerHTML = '<div class="zxsp" style="width:18px;height:18px;margin:0;border-width:2px"></div>Opening Google\u2026';
+      location.href = cfg.url + "/auth/v1/authorize?provider=google&redirect_to=" + encodeURIComponent(location.origin + location.pathname);
+    };
   }
   async function signOut() {
     await push(); var keep = localStorage.getItem("kFontData");
@@ -89,9 +98,10 @@
   }
   async function start() {
     if (!s) return login();
+    loading("Signing you in\u2026");
     var r = await window.fetch("/api/auth?me=1");
     if (r.status === 403) return screen('<div style="text-align:center;padding:24px">This account has been blocked.<br><br><button onclick="localStorage.clear();location.reload()">Sign out</button></div>');
-    if (!r.ok) { s = null; localStorage.removeItem(LS); return login(); }
+    if (!r.ok) { var ej = {}; try { ej = await r.json(); } catch (e) {} hashErr = (ej.out || "Sign-in failed") + (ej.detail ? " (" + ej.detail + ")" : " [HTTP " + r.status + "]"); s = null; localStorage.removeItem(LS); return login(); }
     var me = await r.json();
     try {
       var sv = await (await window.fetch("/api/sync")).json(), mine = localStorage.getItem("zx_synced") || "";

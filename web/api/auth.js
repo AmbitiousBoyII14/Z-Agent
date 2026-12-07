@@ -1,7 +1,14 @@
 import { requireUser, log } from "../lib/auth.js";
+import { db } from "../lib/db.js";
 export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const url = process.env.SUPABASE_URL;
+  if (req.method === "GET" && req.query.diag === "1") {
+    const out = { url: !!url, service_key: !!process.env.SUPABASE_SERVICE_KEY, admin_email: !!process.env.ADMIN_EMAIL };
+    try { const { error } = await db.from("profiles").select("id", { head: true, count: "exact" }); out.db = error ? String(error.message).slice(0, 160) : "ok"; } catch (e) { out.db = String(e.message).slice(0, 160); }
+    try { const { error } = await db.auth.admin.listUsers({ page: 1, perPage: 1 }); out.auth_admin = error ? String(error.message).slice(0, 160) : "ok"; } catch (e) { out.auth_admin = String(e.message).slice(0, 160); }
+    return res.json(out);
+  }
   if (req.method === "GET" && req.query.me !== "1") return res.json({ url });
   if (req.method === "GET") {
     const a = await requireUser(req, res); if (!a) return;
