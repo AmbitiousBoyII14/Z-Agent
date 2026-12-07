@@ -27,7 +27,7 @@
     init = init || {};
     var url = typeof input === "string" ? input : (input && input.url) || String(input), abs;
     try { abs = new URL(url, location.href); } catch (e) { return of(input, init); }
-    if (abs.origin === location.origin && abs.pathname.indexOf("/api/") === 0 && abs.pathname !== "/api/auth") {
+    if (abs.origin === location.origin && abs.pathname.indexOf("/api/") === 0) {
       var h = new Headers(init.headers || (typeof input !== "string" && input.headers) || {});
       var t = await token(); if (t) h.set("Authorization", "Bearer " + t);
       var e2b = localStorage.getItem("zx_e2b"); if (e2b) h.set("x-e2b-key", e2b);
