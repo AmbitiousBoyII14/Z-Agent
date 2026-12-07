@@ -74,35 +74,15 @@
     localStorage.clear(); sessionStorage.clear(); if (keep) try { localStorage.setItem("kFontData", keep); } catch (e) {}
     location.reload();
   }
-  function account(me) {
-    if (document.getElementById("zx_acc")) return;
-    var b = document.createElement("div"); b.id = "zx_acc";
-    b.style.cssText = "position:fixed;left:10px;bottom:80px;z-index:2147483646;width:34px;height:34px;border-radius:50%;overflow:hidden;opacity:.85;cursor:pointer;box-shadow:0 2px 8px #0008;background:#555 center/cover;";
-    if (me.avatar) b.style.backgroundImage = "url('" + me.avatar + "')"; else { b.textContent = (me.email || "?")[0].toUpperCase(); b.style.cssText += "color:#fff;text-align:center;line-height:34px;font:600 16px/34px system-ui"; }
-    b.onclick = function () {
-      var old = document.getElementById("zx_panel"); if (old) return old.remove();
-      var k = localStorage.getItem("zx_e2b") || "", p = document.createElement("div"); p.id = "zx_panel";
-      p.style.cssText = "position:fixed;left:10px;bottom:122px;z-index:2147483646;width:280px;background:#16161d;color:#eee;border:1px solid #333;border-radius:12px;padding:14px;font:14px system-ui;box-shadow:0 6px 24px #000a";
-      p.innerHTML = '<div style="font-weight:600">' + (me.name || "").replace(/</g, "") + '</div><div style="opacity:.6;font-size:12px;margin-bottom:12px">' + (me.email || "") + "</div>" +
-        '<label style="font-size:12px;opacity:.8">E2B key (for the cloud shell)</label><input id="zx_k" type="password" placeholder="' + (k ? "Saved: e2b_••••" + k.slice(-4) : "e2b_…") + '" style="width:100%;box-sizing:border-box;margin:4px 0 6px;padding:8px;border-radius:8px;border:1px solid #444;background:#0b0b10;color:#eee">' +
-        '<div style="display:flex;gap:6px"><button id="zx_ks" style="flex:1;padding:7px;border:0;border-radius:8px;background:#3b82f6;color:#fff">Save</button>' + (k ? '<button id="zx_kd" style="padding:7px;border:0;border-radius:8px;background:#333;color:#eee">Remove</button>' : "") + "</div>" +
-        '<a href="https://e2b.dev/dashboard?tab=keys" target="_blank" style="display:block;font-size:12px;color:#8ab4ff;margin:6px 0 12px">Get a free E2B key</a>' +
-        (me.is_admin ? '<a href="/admin" style="display:block;padding:8px;border-radius:8px;background:#222;color:#eee;text-decoration:none;margin-bottom:6px">🛡️ Admin panel</a>' : "") +
-        '<button id="zx_out" style="width:100%;padding:8px;border:0;border-radius:8px;background:#3a1f1f;color:#f99">Sign out</button>';
-      document.body.appendChild(p);
-      p.querySelector("#zx_ks").onclick = function () { var v = p.querySelector("#zx_k").value.trim(); if (v) { localStorage.setItem("zx_e2b", v); sessionStorage.removeItem("__kSbx"); } p.remove(); };
-      var del = p.querySelector("#zx_kd"); if (del) del.onclick = function () { localStorage.removeItem("zx_e2b"); p.remove(); };
-      p.querySelector("#zx_out").onclick = signOut;
-    };
-    document.body.appendChild(b);
-  }
+  window.__zSignOut = signOut;
+  window.__zE2B = function (v) { if (v === undefined) return localStorage.getItem("zx_e2b") || ""; if (v) localStorage.setItem("zx_e2b", v); else localStorage.removeItem("zx_e2b"); sessionStorage.removeItem("__kSbx"); };
   async function start() {
     if (!s) return login();
     loading("Signing you in\u2026");
     var r = await window.fetch("/api/auth?me=1");
     if (r.status === 403) return screen('<div style="text-align:center;padding:24px">This account has been blocked.<br><br><button onclick="localStorage.clear();location.reload()">Sign out</button></div>');
     if (!r.ok) { var ej = {}; try { ej = await r.json(); } catch (e) {} hashErr = (ej.out || "Sign-in failed") + (ej.detail ? " (" + ej.detail + ")" : " [HTTP " + r.status + "]"); s = null; localStorage.removeItem(LS); return login(); }
-    var me = await r.json();
+    var me = await r.json(); window.__zMe = me;
     try {
       var sv = await (await window.fetch("/api/sync")).json(), mine = localStorage.getItem("zx_synced") || "";
       if (sv && sv.data && sv.updated_at && (sessionStorage.getItem("zx_fresh") || sv.updated_at > mine)) {
@@ -113,7 +93,6 @@
     } catch (e) {}
     var g = document.getElementById("zx_gate"); if (g) g.remove();
     if (window.__zBoot) window.__zBoot();
-    setTimeout(function () { account(me); }, 400);
     setInterval(push, 20000);
     document.addEventListener("visibilitychange", function () { if (document.visibilityState === "hidden") push(); });
   }
